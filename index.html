@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blackjack Casino | Mesa privada</title>
+<style>
+:root{
+color-scheme:dark;
+--felt:#0b4938;--felt2:#12664b;--felt3:#1a7657;
+--gold:#d8b45d;--gold2:#f0d58a;--ink:#f7f4e9;--muted:#b9c9bf;
+--panel:#102f28;--panel2:#173d32;--line:rgba(216,180,93,.34);
+--red:#bd3e45;--shadow:0 14px 35px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{min-height:100%;background:#071f1a}
+body{
+margin:0 auto;padding:18px 14px 36px;max-width:900px;min-height:100vh;
+color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif; background:
+radial-gradient(ellipse at 50% -15%,rgba(34,112,78,.55),transparent 55%),
+linear-gradient(160deg,#092a22,#061b17 75%);
+}
+h1{
+margin:0;padding:10px 0 18px;text-align:center;text-transform:uppercase;
+letter-spacing:.13em;font:800 clamp(22px,5vw,34px)/1.1 Georgia,serif;
+color:var(--gold2);text-shadow:0 2px 14px rgba(216,180,93,.2)
+}
+h1:after{content:'MESA PRIVADA · BANCA CONTROLADA';display:block;font:600 10px/1.4 Inter,system-ui,sans-serif;letter-spacing:.2em;color:var(--muted);margin-top:8px} h1:before{content:"♠";display:block;font:28px Georgia;color:var(--gold);margin-bottom:7px} #app{display:flex;flex-direction:column;gap:13px}
+.box{
+margin:0;padding:14px;border:1px solid var(--line);border-radius:17px;
+background:linear-gradient(145deg,rgba(23,61,50,.97),rgba(12,43,35,.97));
+box-shadow:var(--shadow);min-width:0
+}
+.box b{color:#fff4d5}
+.row{display:flex;justify-content:space-between;gap:9px;align-items:center;flex-wrap:wrap} small{display:inline-block;color:var(--muted);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+button,input,select{
+font:inherit;border-radius:11px;border:1px solid rgba(216,180,93,.35); padding:10px 13px;margin:3px;background:#f3edda;color:#172b23; transition:transform .14s ease,filter .14s ease,box-shadow .14s ease;
+}
+button{font-weight:700;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)} button:active{transform:translateY(2px);box-shadow:none} button:hover:not(:disabled){filter:brightness(1.08)}
+button.on{background:linear-gradient(135deg,#f0d58a,#c99d43);color:#17271f;border-color:#ffe5a0}
+button:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(.5)}
+input,select{max-width:100%;min-height:42px} .warn{color:#ffb4a2!important;background:rgba(141,37,37,.18);border:1px solid rgba(255,120,100,.25);padding:9px 11px;border-radius:10px}
+.chip{
+width:58px;height:58px;padding:0;border-radius:50%;border:5px dashed rgba(255,255,255,.85);
+background:var(--c);color:#fff;text-shadow:0 1px 3px #000;font-size:12px;
+box-shadow:inset 0 0 0 3px rgba(0,0,0,.18),0 4px 9px rgba(0,0,0,.3)
+}
+.chip.sel{outline:3px solid var(--gold2);outline-offset:3px;transform:translateY(-3px)}
+.mesa{
+position:relative;overflow:hidden;padding:13px 12px 22px;margin:0; border:9px solid #59351e;border-radius:34px 34px 48% 48%/30px 30px 78px 78px; background:
+radial-gradient(ellipse at 50% 18%,rgba(61,153,103,.55),transparent 54%),
+radial-gradient(ellipse at center,#146246 0%,#0c4a36 62%,#083a2d 100%);
+box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 35px rgba(0,0,0,.3),0 16px 30px rgba(0,0,0,.28)
+}
+.mesa:before{content:"";position:absolute;inset:8px;border:1px solid rgba(240,213,138,.22);border-radius:25px 25px 48% 48%/20px 20px 65px 65px;pointer-events:none}
+.mesa>*{position:relative;z-index:1}
+.mesa>.box{background:rgba(5,37,28,.58);border-color:rgba(240,213,138,.22);box-shadow:none}
+.crupier{justify-content:center;text-align:center;border-radius:16px!important;padding:13px!important;margin-bottom:12px!important}
+.crupier b{font-size:17px}
+.asientos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:9px;margin-top:10px}
+.asientos .box{margin:0;border-radius:15px;background:rgba(8,40,31,.82);border-color:rgba(255,255,255,.13)}
+button.spot{
+display:inline-flex;align-items:center;justify-content:center;flex-direction:column; width:104px;height:104px;min-width:0;margin:5px;border-radius:50%;
+background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.12),transparent 48%),rgba(4,44,33,.72);
+color:#fff4d5;border:2px dashed var(--gold);font-size:12px;font-weight:700;
+box-shadow:inset 0 0 0 5px rgba(216,180,93,.08),0 5px 12px rgba(0,0,0,.22)
+}
+button.spot:active{transform:scale(.97)}
+.doblar{font-weight:800;padding:11px 22px;background:linear-gradient(135deg,#f4e4b2,#d5b35e)}
+#dlg{position:fixed;inset:0;z-index:9;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px} #dlg[hidden],.box[hidden]{display:none}#dlg input{width:100%;margin:10px 0} .chip.off{opacity:.3}.chip.sel{transform:none}
+#qr{background:#fff;padding:12px;width:max-content;max-width:100%;margin:10px auto;border-radius:12px}
+#url,#ver{display:block;max-width:100%;overflow-wrap:anywhere}
+#app>.box:first-child{margin-top:4px}
+#app .box .box{box-shadow:none}
+#app .row+small{margin-top:5px}
+#app select{font-size:13px;padding:8px}
+@media(min-width:650px){
+body{padding:26px 22px 50px}
+.mesa{padding:18px 18px 30px}
+.asientos{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:390px){
+body{padding:12px 9px 28px}
+.box{padding:11px;border-radius:14px}
+button{padding:9px 10px;font-size:13px}
+button.spot{width:91px;height:91px}
+.chip{width:51px;height:51px}
+}
+label{display:block;color:var(--muted);font-size:12px;margin-top:8px} label input{display:block;width:100%;margin:4px 0 8px;background:#fffaf0}
+.settle-player{margin:10px 0!important;border:1px solid rgba(240,213,138,.42)!important;background:linear-gradient(145deg,#203f32,#102b23)!important}
+.settle-player .row{padding:3px 0}
+.settle-player button{width:100%;margin-top:9px}
+/* V3 casino refinements */
+h1{letter-spacing:.16em}
+#app>.tabs{position:sticky;top:0;z-index:5;padding:8px;background:rgba(5,25,20,.92);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:14px}
+#app>.tabs button{flex:1;min-width:88px}
+.mesa{border-radius:38px;border-width:10px;padding:16px} .mesa:after{content:"♠ BLACKJACK ♣";display:block;text-align:center;color:rgba(240,213,138,.42);font:700 11px Georgia;letter-spacing:.3em;padding:8px 0 0}
+.settle-player{border:1px solid rgba(240,213,138,.38)!important;background:linear-gradient(145deg,rgba(25,67,53,.98),rgba(8,35,28,.98))!important}
+.settle-player label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;color:var(--muted);font-size:13px}
+.settle-player input{width:42%;min-width:110px;text-align:right;font-weight:800}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px} .stat-card{padding:12px;border-radius:13px;background:rgba(4,30,23,.55);border:1px solid rgba(240,213,138,.2)}
+.stat-card strong{display:block;font-size:22px;color:var(--gold2);font-variant-numeric:tabular-nums}
+.stat-card small{display:block}
+.history-row{padding:8px 0;border-bottom:1px solid rgba(240,213,138,.12);font-size:13px} input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px} @media(min-width:720px){body{max-width:1100px}.mesa{padding:22px 24px 28px}.asientos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px;margin:10px 0}
+.opt{display:flex;flex-direction:column;align-items:flex-start;margin:0;text-align:left;min-height:62px;background:rgba(4,30,23,.6);color:var(--ink)}
+.opt em{font-style:normal;font-weight:500;font-size:12px;opacity:.8}
+.next{color:var(--gold2)}
+.cards{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;min-height:30px;align-items:center} .card{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:62px;border-radius:7px;background:#fffdf6;color:#111;font:800 17px Georgia,serif;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.card i{font-style:normal;font-size:22px;line-height:1}
+.card.red,button.suit.red{color:#c0252d}
+.deal{animation:deal .45s ease-out}
+@keyframes deal{from{transform:translate(60px,-50px) rotate(25deg) rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
+.hand{margin-top:8px}
+.picker{margin:8px 0;padding:9px;border:1px solid var(--line);border-radius:12px;background:rgba(3,20,15,.8)}
+.picker button{min-width:44px}
+button.suit{font-size:24px;min-width:60px}
+.requests{border-color:var(--gold2);animation:glow 1.2s ease-in-out 3} @keyframes glow{50%{box-shadow:0 0 22px rgba(240,213,138,.65)}} .prizes{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.prize{padding:4px 8px;border-radius:20px;font-size:12px;background:rgba(0,0,0,.3);color:var(--muted)}
+.prize.win{background:linear-gradient(135deg,#f0d58a,#c99d43);color:#17271f;font-weight:800;animation:win .7s ease-out 2}
+@keyframes win{50%{transform:scale(1.1)}}
+button.spot.has{border-style:solid;background-color:rgba(130,100,30,.65)} .bump{animation:win .4s ease-out .35s}
+.flying{position:fixed;z-index:20;margin:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}} .card.back{background:repeating-linear-gradient(45deg,#8d2630 0 5px,#6d1c25 5px 10px);border:3px solid #fffdf6;color:#f0d58a}
+/* ====== V4: animaciones y estados ====== */ .prize.pending{background:rgba(160,170,165,.2);color:var(--muted);animation:blink 1.6s ease-in-out infinite}
+.prize.lose{background:rgba(189,62,69,.22);color:#ffb4a2} @keyframes blink{50%{opacity:.5}}
+.card.mini{width:34px;height:46px;font-size:14px;padding:2px;line-height:1.1;display:inline-flex}
+.card.mini i{font-size:15px}
+.req-card{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;margin-left:6px} .approved{animation:approved .6s ease-out}
+@keyframes approved{0%{box-shadow:0 0 0 0 rgba(159,224,173,.8)}100%{box-shadow:0 0 0 20px rgba(159,224,173,0)}}
+.req-row{align-items:center;padding:9px 0;border-bottom:1px solid rgba(240,213,138,.12)} .payall-wrap{text-align:center;margin:12px 0}
+.hint{color:var(--gold2);font-size:12px}
+</style></head><body>
+<header><h1>Mesa de Blackjack</h1></header><main id="app"></main><div id="dlg" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script> <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script> <script>
+const $=document.getElementById('app'); const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}; const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}; const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>(b%36).toString(36)).join('');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); const room=new URLSearchParams(location.search).get('mesa'),isHost=!room,watch=!!room&&new URLSearchParams(location.search).has('ver'); const key=load('bjKey')||rnd();save('bjKey',key); const NAMES={main:'Principal',split:'Mano dividida',ins:'Seguro (Insurance)',pp:'Perfect Pairs',hilo:'Hi-Lo',hot:'Hot 3',bustit:'Bust It',t3:'21+3',l3:'Lucky 3',bust:'Bust Out',ll:'Lucky Ladies',ss:'Super Sevens'};
+const
+BASE={main:'Pierde:-1,Empate:0,Gana:1,Blackjack:1.5,Rendición:-0.5',ins:'Pierde:-1,Gana: 2',
+pp:'Pierde:-1,Rojo y negro:6,Mismo color:12,Mismo palo:25',hilo:'Pierde o empata:-1,Carta mayor o blackjack:1',hot:'Pierde:-1,Total 19:1,Total 20:2,Total 21:4,21 mismo palo:20,7-7-7:100',
+bustit:'Pierde:-1,Con 3 cartas:1,Con 4:2,Con 5:9,Con 6:50,Con 7:100,Con 8+:250',t3:'Pierde:-1,Color:5,Escalera:10,Trío:25,Escalera color:40,Trío mismo palo:100', l3:'Pierde:-1,Color:5,Escalera:10,Trío:20,Escalera de color:30',
+bust:'Pierde:-1,Con 3 o 4 cartas:2,Con 5:4,Con 6:15,Con 7:50,Con 8+:250',ll:'Pierde:-1,20 mixto:4,20 del mismo color:10,20 de corazones:25,Par de damas de corazones:100',ss:'Pierde:-1,Un 7:3,Dos 7:25,Tres 7:100,Tres 7 mismo palo:500'}; const MODES={a:['Mesa app',['hilo','l3','bust','pp']],b:['Mesa en vivo',['hot','t3','pp','bustit']],c: ['Todo junto',['hilo','l3','pp','t3','hot','bust','bustit','ll','ss']]}; const SIDES=['pp','t3','l3','bust','ll','ss','ins','hot','bustit','hilo']; const sides=()=>SIDES.filter(k=>S.sides.includes(k));
+const planned=()=>S.next||S.sides; const same=(a,b)=>a.length===b.length&&a.every(k=>b.includes(k)); const applyNext=()=>{if(S.next){S.sides=S.next;S.next=null}}; const setNext=list=>{const n=SIDES.filter(k=>list.includes(k));S.next=same(n,S.sides)? null:n};
+const noBets=()=>!Object.values(S.players).some(stake); const tableName=()=>{const a=sides().filter(k=>k!=='ins'),m=Object.values(MODES).find(m=>same(m[1],a));return m?m[0]:'Mesa personalizada'};
+const spots=()=>['main',...sides().filter(k=>k!=='ins')]; const best=k=>Math.max(...table(k).map(r=>Number(r[1]))); const need=()=>Math.max(1,Object.keys(S.players).length-1)*MAX*(6+sides().filter(k=>k!=='ins').reduce((a,k)=>a+best(k),0));
+const num=v=>v.toLocaleString('es'); const CHIPS=[[1,'#777'],[5,'#c0392b'],[25,'#1e8449'],[100,'#111'],[500,'#6c3483'], [1000,'#b9770e'],[5000,'#1f618d'],[10000,'#a93271'],[20000,'#0e7c7b']]; const MIN=2000,MAX=20000; const ALL=[[1,'#777'],[5,'#c0392b'],[10,'#2471a3'],[25,'#1e8449'],[50,'#d35400'],[100,'#111'], [500,'#6c3483'],[1000,'#b9770e'],[2000,'#884ea0'],[5000,'#1f618d'],[10000,'#a93271'], [20000,'#0e7c7b']]; const mine=()=>ALL.filter(([v])=>(S.chips||CHIPS.map(c=>c[0])).includes(v)); const low=()=>Object.values(S.players).some(p=>Object.values(p.bets).some(v=>v<MIN)); const fmt=v=>v>=1000?v/1000+'K':v;
+const table=k=>S.pay[k==='split'?'main':k].split(',').map(x=>x.split(':')).filter(r=>!(k==='split'&&r[0].trim()==='Blackjack')); const risk=()=>Object.values(S.players).reduce((t,p)=>t+Object.entries(p.bets).reduce((a, [k,v])=>a+v*Math.max(0,best(k)),0),0);
+const signed=v=>(v>0?'+':'')+num(v);
+function calcPlayer(p){
+let pay=0,collect=0,lines=[];
+for(const [k,v] of Object.entries(p.bets||{})){
+const r=table(k)[p.res?.[k]];
+if(!r) continue;
+const mult=Number(r[1]),amount=Math.trunc(v*Math.abs(mult));
+if(mult>0) pay+=amount;
+else if(mult<0) collect+=amount;
+lines.push({k,bet:v,result:r[0],mult,amount});
+}
+return {pay,collect,lines,net:pay-collect};
+}
+let panel=true,awake;
+const wake=()=>{if(isHost&&navigator.wakeLock&&!awake)navigator.wakeLock.request('screen').then(l=>{awake=l;l.addEventListener('release', ()=>awake=null)}).catch(()=>{})};
+let S,me,chip=1000,conn,peer,keys={},conns=new Map(),prev=null,code=room,status='Conectando…';
+if(isHost){
+const d=load('bjHost')||{};code=d.code||rnd();keys=d.keys||{};prev=d.prev||null; S=d.S||{players:{},dealer:null,phase:'bet',pay:{...BASE},log: [],round:1,start:200000,v:2,mode:'c'};me=keys[key];if(!S.v||S.v<2) {S.v=2;S.pay={...BASE};S.mode='c';S.start=200000;S.phase='bet';for(const x of Object.values(S.players)) {x.bets={};x.res={};x.doubled=false;x.done=false;x.paid=0;x.collected=0}}
+}
+if(isHost&&S.v<3){S.v=4;for(const x of Object.values(S.players))if(x.net===0&&x.bank===1000)x.bank=S.start} if(isHost){S.v=5;S.pay={...BASE,...(S.pay||{})};}
+// FIX: no pisar pagos personalizados si ya existen
+if(isHost&&S.ref!==1){S.ref=1;if(!S.pay)S.pay={...BASE};for(const x of Object.values(S.players))if(!x.done)x.res={}} if(isHost&&!Array.isArray(S.sides)){S.sides=[...(MODES[S.mode]||MODES.c) [1],'ins'];S.next=null}
+const stake=p=>Object.values(p.bets).reduce((a,b)=>a+b,0); function persist(){S.canUndo=!!prev;save('bjHost',{code,keys,S,prev})} function push(){persist();conns.forEach((pid,c)=>c.open&&c.send({S,me:pid}));render()} function join(k,name){
+let id=keys[k];
+  if(!id){id=rnd();keys[k]=id}
+  if(!S.players[id]){S.players[id]=S.retired?.[id]||{name:String(name).slice(0,20),bank:S.start,net:0,bets:{},res:{}};delete S.retired?.[id];S.dealer=S.dealer||id}
+return id;
+}
+const hand=p=>JSON.stringify([S.round,p.bets,p.res]);
+const closed=(p,k)=>{
+if(p.done)return true;
+const cs=cardsOf(p,'main');
+if(k==='ins')return p.res?.ins!=null||(dc().length?dc().length>1||dc()[0].r!=='A':p.res?.main!=null);
+if(p.res?.main!=null||dealerDone()||p.stand?.main)return true; if(k==='double')return cs.length>2||total(cs)>=21&&cs.length===2; if(k==='split')return cs.length!==2||val(cs[0])!==val(cs[1]);
+return false;
+};
+const extraCost=(p,k)=>k==='ins'?Math.floor(p.bets.main/(p.doubled?4:2)):p.bets.main; function act(pid,m){doAct(pid,m);recompute()}
+function doAct(pid,m){
+if(m.p!=null&&!Object.hasOwn(S.players,m.p))return; const p=S.players[pid],boss=pid===S.dealer||pid===keys[key],host=pid===keys[key];if(!p)return;
+const bet=S.phase==='bet';
+cardAct(pid,m,boss);
+if(m.a==='bet'&&bet&&pid!==S.dealer&&spots().includes(m.k)&&ALL.some(([v])=>v===m.v)&&stake(p) +m.v<=p.bank&&(p.bets[m.k]||0)+m.v<=MAX)p.bets[m.k]=(p.bets[m.k]||0)+m.v; if(m.a==='clear'&&bet)p.bets={};
+if(m.a==='rebet'&&bet&&pid!==S.dealer&&p.last){const e=Object.entries(p.last).filter(([k,v])=>spots().includes(k)&&v<=MAX);if(e.reduce((a, [,v])=>a+v,0)<=p.bank)p.bets=Object.fromEntries(e)} if(m.a==='extra'&&!bet&&!closed(p,m.k)&&p.bets.main){
+const v=extraCost(p,m.k);
+const k=m.k==='double'?'main':m.k; if(['main','split','ins'].includes(k)&&(k!=='ins'||S.sides.includes('ins'))&&!(m.k==='split'&&p.doubled)&&stake(p)+v<=p.bank&&!(m.k!=='double'&&p.bets[k])&&!(m.k==='double'&&p.doubled)){p.bets[k]=(p.bets[k]||0)+v;if(m.k==='double')p.doubled=true; if(m.k==='split'&&p.cards?.main.length===2) {p.cards.split=[p.cards.main.pop()];p.req=null}}
+}
+if(boss){
+if(m.a==='side'&&SIDES.includes(m.k)){const l=planned();setNext(l.includes(m.k)? l.filter(k=>k!==m.k):[...l,m.k])} if(m.a==='preset'&&Object.hasOwn(MODES,m.v))setNext([...MODES[m.v] [1],...planned().filter(k=>k==='ins')]);
+if(m.a==='sidesall')setNext(m.v?SIDES:[]);
+if(m.a==='discard')S.next=null;
+if(m.a==='applynow'&&bet&&noBets())applyNext(); if(m.a==='droplow'&&bet)for(const x of Object.values(S.players))for(const k in x.bets)if(x.bets[k]<MIN)delete x.bets[k]; if(m.a==='lock'&&bet&&S.players[S.dealer].bank>0&&!low()&&Object.values(S.players).some(stake)) {prev=null;S.phase='play';resetCards();for(const x of Object.values(S.players))if(stake(x)) {x.last={...x.bets};x.done=false}} if(m.a==='resall'&&!bet&&['bust','bustit'].includes(m.k))for(const x of Object.values(S.players))if(x.bets[m.k]&&!x.done){x.res[m.k]=m.i;(x.manual||={})[m.k]=true} if(m.a==='lose'&&!bet)for(const x of Object.values(S.players))for(const k of Object.keys(x.bets).filter(k=>!['main','split','ins'].includes(k)))if(!x.done&&x.bets[k]&&x.res[k]==null){const i=table(k).findIndex(r=>Number(r[1])<0);if(i>=0)x.res[k]=i} if(m.a==='res'&&!bet&&S.players[m.p]&&!S.players[m.p].done&&S.players[m.p].bets[m.k]) {const x=S.players[m.p];x.res[m.k]=m.i;(x.manual||={})[m.k]=m.i!=null;if(x.auto)delete x.auto[m.k]}
+if(m.a==='cancel'&&pid===S.dealer&&!bet){const D=S.players[S.dealer];for(const x of Object.values(S.players))if(x.done){const n=x.paid-x.collected;x.bank-=n;x.net-=n;D.bank+=n;D.net+=n}S.log=S.log.filter(l=>!l.startsWith('Ronda '+S.round+' ·'));prev=null;S.phase='bet';for(const x of Object.values(S.players)) {x.bets={};x.res={};x.doubled=false;x.done=false;x.paid=0;x.collected=0} resetCards();applyNext();applyDealer()}
+    if(m.a==='manual'&&pid===S.dealer&&!bet&&S.players[m.p]&&m.p!==S.dealer){
+const x=S.players[m.p],pay=Math.floor(Number(m.pay)),collect=Math.floor(Number(m.collect)),D= S.players[S.dealer];
+const calc=calcPlayer(x); if(!x.done&&(m.sig==null||m.sig===hand(x))&&Object.keys(x.bets).every(k=>x.res[k]!=null)&&Number.isFinite(pay)&&Number.isFinite(collect)&&pay>=0&&collect>=0&&pay-collect<=D.bank&&collect<=x.bank){
+x.bank+=pay-collect;x.net+=pay-collect;
+D.bank+=collect-pay;D.net+=collect-pay;
+x.done=true;x.paid=pay;x.collected=collect; S.log.unshift('Ronda '+S.round+' · '+x.name+': '+(pay?'pago '+num(pay):'')+ (pay&&collect?' / ':'')+(collect?'cobro '+num(collect):'')+' · neto '+signed(pay-collect));
+}
+}
+if(m.a==='settle'&&pid===S.dealer&&!bet){
+const pending=Object.entries(S.players).some(([id,x])=>id!==S.dealer&&Object.keys(x.bets||{}).length&&!x.done);
+if(!pending)finishRound();
+} if(m.a==='dealer'||m.a==='next'){const ids=Object.keys(S.players),n=m.a==='next'?ids[(ids.indexOf(S.nextDealer||S.dealer)+1)%ids.length]:m.p;
+      if(S.players[n]){S.nextDealer=n===S.dealer?null:n;if(bet)applyDealer()}}
+}
+if(m.a==='undo'&&pid===S.dealer&&bet&&prev){const old=JSON.parse(prev);S.nextDealer=old.nextDealer||null,want=planned();if(old.sides) {S.sides=old.sides;setNext(want)}for(const id in S.players)if(!old.players[id])S.players[id].bets={};for(const id in old.players)S.players[id]=old.players[id];S.log=old.log;S.round=old.round;S.dealer=old.dealer;S.dc=old.dc||[];S.phase='play';prev=null}
+  if(host){
+if(['bank','all','cover','kick'].includes(m.a)&&bet)prev=null; if(m.a==='kick'&&bet&&m.p!==S.dealer&&m.p!==pid&&S.players[m.p]){(S.retired||={})[m.p]={...S.players[m.p],bets:{},res:{},req:null};delete S.players[m.p];if(S.nextDealer===m.p)S.nextDealer=null} if(m.a==='cover'&&bet){const d=S.players[S.dealer],add=Math.max(0,need()-d.bank);d.bank+=add;d.extra=(d.extra||0)+add} if(m.a==='all'&&bet&&m.v>=0)for(const id in S.players)if(id!==S.dealer) {S.players[id].bank=Math.floor(m.v);S.players[id].extra=0;S.players[id].bets={}} if(m.a==='bank'&&bet&&S.players[m.p]&&m.v>=0) {S.players[m.p].bank=Math.floor(m.v);S.players[m.p].extra=0;S.players[m.p].bets={}} if(m.a==='start'&&m.v>0)S.start=Math.floor(m.v); if(m.a==='chips'&&ALL.some(([v])=>v===m.v)){const l=mine().map(c=>c[0]),n=l.includes(m.v)?l.filter(v=>v!==m.v):[...l,m.v];if(n.length)S.chips=n} if(m.a==='new'&&bet){for(const x of Object.values(S.players))Object.assign(x, {bank:S.start,net:0,extra:0,bets:{},res: {},last:null,won:null,doubled:false,lastReject:null});S.log=[];S.round=1;prev=null;S.retired={};S.nextDealer=null;S.notice=null;resetCards(); S.lastDc=[];for(const x of Object.values(S.players))x.lastHand=null;applyNext()} if(m.a==='pay'&&bet)S.pay[m.k]=m.v; 
+}
+}
+function applyDealer(){
+const n=S.nextDealer;S.nextDealer=null;
+if(!n||n===S.dealer||!S.players[n])return;
+const d=S.players[S.dealer];d.bank=Math.max(0,d.bank-(d.extra||0));d.extra=0;
+S.notice={round:S.round,text:'Pasa el Dealer: '+d.name+' → '+S.players[n].name};
+S.log.unshift(S.notice.text+' (ronda '+S.round+')');
+S.dealer=n;S.players[n].bets={};
+}
+function beforePayments(){
+const c=JSON.parse(JSON.stringify(S)),D=c.players[c.dealer]; for(const x of Object.values(c.players))if(x.done){const n=x.paid-x.collected;x.bank-=n;x.net-=n;D.bank+=n;D.net+=n;x.done=false;x.paid=0;x.collected=0} c.log=c.log.filter(l=>!l.startsWith('Ronda '+c.round+' ·'));
+return JSON.stringify(c);
+}
+function finishRound(){
+prev=beforePayments();
+for(const [id,p] of Object.entries(S.players))if(id===S.dealer||Object.keys(p.bets).length){p.rounds=(p.rounds||0)+1;p.lastRound=S.round}
+const D=S.players[S.dealer];
+const lines=Object.entries(S.players).filter(([id])=>id!==S.dealer&&Object.keys(S.players[id].bets||{}).length)
+.map(([id,p])=>p.name+' '+(p.paid?'ganó '+num(p.paid):'')+(p.paid&&p.collected?' / ':'')+ (p.collected?'perdió '+num(p.collected):'')+' (neto '+signed((p.paid||0)-(p.collected||0))+')'); S.log.unshift('Ronda '+S.round+' · Dealer '+D.name+' · '+(lines.join(', ')||'Sin movimientos')); S.log=S.log.slice(0,100);
+S.lastDc=dc().slice();
+for(const p of Object.values(S.players))p.lastHand=p.cards?.main.length? {main:p.cards.main,split:p.cards.split,lines:calcPlayer(p).lines.map(l=>({k:l.k,r:l.result,w:l.mult }))}:null;
+const moved=Object.entries(S.players).reduce((a,[id,p])=>id!==S.dealer&&p.done? a+p.paid-p.collected:a,0);
+for(const [id,p] of Object.entries(S.players))p.won=id===S.dealer?-moved:p.done?p.paid-p.collected:null;
+for(const p of Object.values(S.players)){ p.bets={};p.res={};p.doubled=false;p.done=false;p.paid=0;p.collected=0;p.lastReject=null; }
+S.round++;S.phase='bet';resetCards();applyNext();applyDealer();
+}
+function send(m){if(isHost){act(me,m);push()}else if(conn&&conn.open)conn.send(m);else{status='Sin conexión: ese toque no se envió. Reconectando…';render();if(peer&&!peer.destroyed&&!peer.disconnected)connect()}} function start(){
+peer=isHost?new Peer('bjmesa-'+code):new Peer(); peer.on('open',()=>{status='';render();if(!isHost)connect()}); peer.on('disconnected',()=>setTimeout(()=>!peer.destroyed&&peer.reconnect(),2000)); peer.on('error',e=>{
+status='Sin conexión ('+e.type+'). Reintentando…';render();
+if(e.type==='unavailable-id'){peer.destroy();setTimeout(start,4000)}
+else if(e.type==='peer-unavailable')setTimeout(connect,3000);
+});
+if(isHost)peer.on('connection',c=>{
+c.on('data',m=>{
+if(!m||typeof m!=='object')return;
+if(m.a==='watch')conns.set(c,null); else if(m.a==='join'){if(!keys[m.key]&&!m.name)return;conns.set(c,join(m.key,m.name))} else if(conns.has(c))act(conns.get(c),m);
+push();
+});
+c.on('close',()=>conns.delete(c));
+});
+}
+function connect(){
+if(conn&&conn.open)return;
+const c=conn=peer.connect('bjmesa-'+code,{reliable:true}); conn.on('open',()=>{status='';conn.send(watch?{a:'watch'}: {a:'join',key,name:load('bjName')})});
+conn.on('data',d=>{status='';S=d.S;me=d.me;render()}); c.on('close',()=>{if(c!==conn)return;status='Se perdió la conexión. Reintentando…';render();setTimeout(connect,3000)});
+}
+const B=(txt,data,cls='',off)=>`<button class="${cls}" ${off?'disabled':''} data-m='${JSON.stringify(data)}'>${txt}</button>`;
+const board=()=>{const players=Object.entries(S.players),sorted=[...players,...Object.entries(S.retired||{})].sort((a,b)=>b[1].net-a[1].net),dealer=S.players[S.dealer];return '<div class="box"><b>Resumen de la mesa</b><div class="asientos"><div class="box"><small>Rondas jugadas</small><h2>'+ (S.round-1)+'</h2></div><div class="box"><small>Banco del Dealer</small><h2>'+num(dealer?.bank||0)+'</h2></div><div class="box"><small>Balance del Dealer</small><h2>'+signed(dealer?.net||0)+'</h2></div><div class="box"><small>Jugadores activos</small><h2>'+Math.max(0,players.length-1)+'</h2></div></div></div><div class="box"><b>Posiciones</b>'+sorted.map(([id,x],i)=>`<div class="row"><span>${i+1}. ${esc(x.name)}${id===S.dealer?' (dealer)':''}${S.retired?.[id]?' (salió)':''}<small> · ${x.rounds||0} partidas${x.lastRound?', última: ronda '+x.lastRound:''}</small></span><span><b>${x.net>0?'+':''}${num(x.net)}</b> · ${num(x.bank)} fichas</span></div>`).join('')+'</div>';};
+/* ===== Cartas: registro, reglas y cálculo automático ===== */
+const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SUITS={S:'♠',H:'♥',D:'♦',C:'♣'},HANDS=['main','split'];
+const validCard=c=>!!c&&RANKS.includes(c.r)&&Object.hasOwn(SUITS,c.s); const val=c=>c.r==='A'?1:['J','Q','K'].includes(c.r)?10:+c.r; const total=cs=>{const t=cs.reduce((a,c)=>a+val(c),0);return t+10<=21&&cs.some(c=>c.r==='A')?t+10:t};
+const red=c=>c.s==='H'||c.s==='D';
+const cardsOf=(p,h)=>p.cards?.[h]||[];
+const dc=()=>S.dc||[];
+const dealerBJ=()=>dc().length===2&&total(dc())===21; const dealerDone=()=>dc().length>=2&&total(dc())>=17;
+const firstTwo=p=>p.bets.split?[cardsOf(p,'main')[0],cardsOf(p,'split') [0]].filter(Boolean):cardsOf(p,'main').slice(0,2); const handClosed=(p,h)=>dealerBJ()||!!p.stand?.[h]||total(cardsOf(p,h))>=21|| (h==='main'&&p.doubled&&cardsOf(p,h).length>=3); const openHands=()=>Object.entries(S.players).filter(([id,p])=>id!==S.dealer&&!p.done&&(HANDS.some(h=>p.bets[h]&&!handClosed(p,h))||(!p.bets.main&&Object.keys(p.bets).length>0&&cardsOf(p,'main').length<2))); function dealerCanDraw(c){
+if(dealerDone())return false;
+if(!dc().length||!openHands().length)return true; return dc().length===1&&total([...dc(),c])===21;
+}
+const straight=cs=>{const n=cs.map(c=>RANKS.indexOf(c.r)+1).sort((a,b)=>a-b);return (n[1]===n[0]+1&&n[2]===n[1]+1)||String(n)==='1,12,13'};
+function outcome(p,k){
+const two=firstTwo(p),up=dc()[0],D=dc();
+if(k==='main'||k==='split'){
+const h=cardsOf(p,k);if(!h.length)return null; const t=total(h),bj=k==='main'&&!p.bets.split&&h.length===2&&t===21;
+if(t>21)return 0;
+if(dealerBJ())return bj?1:0;
+if(h.length<2||!dealerDone()||!handClosed(p,k))return null;
+if(bj)return 3;
+const d=total(D);return d>21||t>d?2:t===d?1:0;
+}
+if(k==='ins')return D.length<2?null:dealerBJ()?1:0;
+if(k==='bust'||k==='bustit'){
+if(!dealerDone())return null;
+if(total(D)<=21)return 0;
+const n=D.length;return k==='bust'?(n<=4?1:n===5?2:n===6?3:n===7?
+4:5):Math.min(n-2,6);
+}
+if(two.length<2)return null;
+const [a,b]=two;
+if(k==='pp')return a.r!==b.r?0:a.s===b.s?3:red(a)===red(b)?2:1;
+if(k==='ll'){
+if(total(two)!==20)return 0;
+if(a.s==='H'&&b.s==='H')return a.r==='Q'&&b.r==='Q'?4:3;
+return red(a)===red(b)?2:1;
+}
+if(k==='ss'){
+const three=p.bets.split?two:cardsOf(p,'main').slice(0,3); if(three.length<3&&!p.bets.split&&!handClosed(p,'main')&&D.length<2)return null; const s=three.filter(c=>c.r==='7');
+return s.length===3?(s.every(c=>c.s===s[0].s)?4:3):s.length;
+}
+if(!up)return null; const x=[a,b,up],flush=x.every(c=>c.s===a.s),trips=x.every(c=>c.r===a.r),st=straight(x); if(k==='t3')return trips&&flush?5:st&&flush?4:trips?3:st?2:flush?1:0; if(k==='l3')return st&&flush?4:trips?3:st?2:flush?1:0; if(k==='hot'){const t=total(x);return x.every(c=>c.r==='7')?5:t===21?(flush?4:3):t===20? 2:t===19?1:0}
+return null;
+}
+function recompute(){
+if(S.phase!=='play')return;
+for(const [id,p] of Object.entries(S.players)){
+if(id===S.dealer||p.done)continue;
+p.auto||={};
+for(const k in p.bets){
+if(p.manual?.[k])continue;
+const i=outcome(p,k);
+if(i!==null&&table(k)[i]){p.res[k]=i;p.auto[k]=1} else if(p.auto[k]){delete p.res[k];delete p.auto[k]}
+}
+}
+} const resetCards=()=>{S.dc=[];for(const p of Object.values(S.players)){p.cards={main:[],split: []};p.stand={};p.req=null;p.manual={};p.auto={};p.lastReject=null}}; const canHit=(p,h)=>HANDS.includes(h)&&!p.done&&(h==='main'||!!p.bets.split)&&Object.keys(p.bets).length>0&&!handClosed(p,h)&&!dealerDone(); function addCard(p,h,c){
+if(!validCard(c)||!canHit(p,h))return false;
+p.cards||={main:[],split:[]};p.stand||={};
+p.cards[h].push({r:c.r,s:c.s});return true;
+}
+function cardAct(pid,m,boss){
+if(S.phase!=='play')return;
+const me_=S.players[pid],p=m.p!=null?S.players[m.p]:null;
+if(m.a==='req'&&pid!==S.dealer&&canHit(me_,m.hand)&&['card','ask','stand'].includes(m.type)&&(m.type!=='card'||validCard(m.card))){
+me_.req={type:m.type,hand:m.hand,card:m.type==='card'?{r:m.card.r,s:m.card.s}:null}; me_.lastReject=null;
+}
+if(m.a==='unreq')me_.req=null;
+if(!boss)return;
+if(m.a==='approve'&&p?.req){
+const q=p.req;
+if(m.ok&&q.type==='card')addCard(p,q.hand,q.card); if(m.ok&&q.type==='stand'&&canHit(p,q.hand))(p.stand||={})[q.hand]=true; if(!m.ok)p.lastReject=q;
+p.req=null;
+}
+if(m.a==='card'&&p&&m.p!==S.dealer&&addCard(p,m.hand,m.card))p.req=null; if(m.a==='stand'&&p&&canHit(p,m.hand)){(p.stand||={})[m.hand]=true;p.req=null} if(m.a==='uncard'&&p&&!p.done&&HANDS.includes(m.hand)){
+if(p.stand?.[m.hand])delete p.stand[m.hand];else p.cards?.[m.hand]?.pop();
+p.req=null;
+}
+if(m.a==='dcard'&&validCard(m.card)&&dealerCanDraw(m.card))(S.dc||=[]).push({r:m.card.r,s:m.card.s}); if(m.a==='duncard'&&!Object.values(S.players).some(x=>x.done))dc().pop(); if(m.a==='payall'&&pid===S.dealer){
+    const D=S.players[S.dealer]; const list=Object.entries(S.players).filter(([id,x])=>id!==S.dealer&&!x.done&&Object.keys(x.bets).length&&Object.keys(x.bets).every(k=>x.res[k]!=null)) .map(([id,x])=>[x,calcPlayer(x)]).sort((a,b)=>a[1].net-b[1].net);
+for(const [x,c] of list){
+if(c.net>D.bank||c.collect>x.bank)continue;
+x.bank+=c.net;x.net+=c.net;D.bank-=c.net;D.net-=c.net;x.done=true;x.paid=c.pay;x.collected=c.collect;x.req=null; S.log.unshift('Ronda '+S.round+' · '+x.name+': '+(c.pay?'pago '+num(c.pay):'')+ (c.pay&&c.collect?' / ':'')+(c.collect?'cobro '+num(c.collect):'')+' · neto '+signed(c.net));
+} if(!Object.entries(S.players).some(([id,x])=>id!==S.dealer&&Object.keys(x.bets).length&&!x.done))finishRound();
+}
+}
+/* ===== Vista de cartas ===== */
+let pick=null;
+const seen=new Set();
+const cardHTML=(c,key)=>{
+if(seen.size>500)seen.clear(); const id=S.round+key+c.r+c.s,fresh=!seen.has(id);seen.add(id); return `<span class="card ${red(c)?'red':''} ${fresh?'deal':''}">${c.r}<i>${SUITS[c.s]}</i></span>`;
+};
+const row=(cs,key)=>'<div class="cards">'+ (cs.map((c,i)=>cardHTML(c,key+i)).join('')||'<small>Sin cartas todavía</small>')+'</div>'; const totalText=cs=>!cs.length?'':total(cs)>21?total(cs)+' · se pasó':cs.length===2&&total(cs)===21?'21 · Blackjack':String(total(cs)); function picker(t,p,hand){
+if(!pick||pick.t!==t||pick.p!==p||pick.hand!==hand)return ''; return '<div class="picker"><small>1. Número</small><div>'+RANKS.map(r=>B(r, {a:'pickr',r},pick.r===r?'on':'')).join('')+'</div><small>2. Palo</small><div>' +Object.keys(SUITS).map(s=>B(SUITS[s],{a:'picks',s},'suit'+(s==='H'||s==='D'?' red':''),!pick.r)).join('')+'</div>'+B('Cerrar',{a:'pickx'})+'</div>';
+}
+function dealerView(boss){
+const cs=dc(),waiting=openHands();
+const totalNow=cs.length?total(cs):0;
+let msg;
+if(!cs.length) msg='Registra la carta visible del Dealer'; else if(dealerDone()) msg=totalNow>21?'El Dealer se pasó ('+totalNow+')':'El Dealer se planta con '+totalNow; else if(waiting.length) msg='Faltan por terminar: '+waiting.map(([,x])=>esc(x.name)).join(', ');
+else if(cs.length===1) msg='Destapa la carta escondida y regístrala'; else msg='El Dealer tiene '+totalNow+'. Debe pedir otra carta (necesita 17+).'; let h='<div class="box hand"><div class="row"><b>Cartas del Dealer</b><b>'+totalText(cs) +'</b></div>'
++(cs.length===1?row(cs,'d').replace(/<\/div>$/,'<span class="card back" title="Carta escondida">♠</span></div>'):row(cs,'d'))
++'<small>'+msg+'</small>';
+if(dealerDone()&&cs.length>=2){
+h+='<div class="prize '+(totalNow>21?'lose':'win')+'" style="display:inline-block;margin-top:6px">'+(totalNow>21?'Dealer se pasó ('+totalNow+')':'Dealer se planta con '+totalNow) +'</div>';
+}
+if(boss){
+h+='<div>'+(dealerDone()?'':B((cs.length===1?'Destapar carta escondida':'＋ Carta del Dealer'),{a:'pick',t:'dealer'},'on'))
++(cs.length?B('Quitar última', {a:'duncard'},'',Object.values(S.players).some(x=>x.done)):'')
++'</div>'+picker('dealer');
+}
+return h+'</div>';
+}
+function handsView(id,p,mode){
+let h='';
+for(const hand of HANDS){
+if(hand==='split'&&!p.bets.split)continue; const cs=cardsOf(p,hand),hit=canHit(p,hand),stood=p.stand?.[hand]; h+='<div class="hand"><div class="row"><span>'+(p.bets.split?(hand==='main'?'Mano 1':'Mano 2'):'Mano')
++(stood?' · Plantado':'')+'</span><b>'+totalText(cs)+'</b></div>'+row(cs,id+hand); if(mode==='own'){
+if(p.req?.hand===hand){
+const qr=p.req;
+const detail = qr.type==='card'&&qr.card ? '<span class="req-card">'+cardMini(qr.card) +'</span>' : '';
+h+='<div class="row" style="align-items:center"><span class="next">⏳Esperando confirmación del Dealer:</span>'
++'<span>'+reqText(qr)+' '+detail+'</span></div>'+B('Cancelar solicitud',{a:'unreq'}); } else if(p.lastReject&&p.lastReject.hand===hand){ h+='<p class="warn">✗ Solicitud rechazada por el Dealer: '+reqText(p.lastReject)+'</p>'
++(hit?B('Registrar mi carta',{a:'pick',t:'me',hand},'on')
++(p.bets[hand]?B('Pedir carta',{a:'req',type:'ask',hand})+B('Me planto', {a:'req',type:'stand',hand}):'')
++picker('me',undefined,hand):'');
+} else if(hit&&!p.req){
+h+=B('Registrar mi carta',{a:'pick',t:'me',hand},'on')
++(p.bets[hand]?B('Pedir carta',{a:'req',type:'ask',hand})+B('Me planto', {a:'req',type:'stand',hand}):'')
++picker('me',undefined,hand);
+}
+}
+if(mode==='boss'){
+h+=(hit?B('＋ Carta',{a:'pick',t:'p',p:id,hand})+(p.bets[hand]?B('Plantar', {a:'stand',p:id,hand}):''):'')
++((cs.length||stood)&&!p.done?B(stood?'Quitar plantado':'Quitar última', {a:'uncard',p:id,hand}):'')
++picker('p',id,hand);
+}
+h+='</div>';
+}
+return h;
+}
+const reqText=q=>q.type==='card'?'registrar '+q.card.r+SUITS[q.card.s]:q.type==='ask'?'pide carta':'se planta';
+function requestsView(){
+const list=Object.entries(S.players).filter(([,x])=>x.req);
+if(!list.length)return '';
+return '<div class="box requests"><b>🙋Solicitudes por aprobar</b>' +'<small>Revisa cada carta y aprueba o rechaza</small>'
++list.map(([id,x])=>{
+const q=x.req,who=esc(x.name)+(x.bets.split?' (mano '+(q.hand==='main'?1:2)+')':''); const detail = q.type==='card'&&q.card ? '<span class="req-card">'+cardMini(q.card)+'</span>' : '';
+return '<div class="row req-row">'
++'<span><b>'+who+'</b>: '+reqText(q)+' '+detail+'</span>'
++'<span>'
++(q.type==='ask'
+? B('Dar carta',{a:'pick',t:'p',p:id,hand:q.hand},'on') : B('✓ Aprobar',{a:'approve',p:id,ok:1},'on'))
++B('✗ Rechazar',{a:'approve',p:id,ok:0})
++'</span></div>';
+}).join('')+'</div>';
+}
+function prizes(p){
+const two=firstTwo(p);
+if(!two.length)return '';
+const list=sides().filter(k=>k!=='ins'&&(k!=='hilo'||p.bets.hilo));
+if(!list.length)return ''; return '<div class="prizes"><small style="width:100%;opacity:.85">Apuestas laterales habilitadas</small>'
++list.map(k=>{
+const i=k==='hilo'?p.res?.hilo??null:outcome(p,k), r=i!==null&&table(k)[i], win=r&&Number(r[1])>0; const bet=p.bets[k]||0;
+let cls='prize', icon='', text=NAMES[k]; if(i===null){ cls+=' pending'; icon='⏳'; text+=' · esperando…'; } else if(r&&win){ cls+=' win'; icon='★'; text+=': '+esc(r[0])+' +'+esc(r[1])+':1'; } else if(r){ cls+=' lose'; icon='✕'; text+=': '+esc(r[0]); } else { cls+=' lose'; icon='✕'; text+=' · pierde'; }
+if(bet) text+=' · apostaste '+num(bet);
+else if(r&&win) text+=' · sin apuesta';
+return '<span class="'+cls+'">'+icon+' '+text+'</span>';
+}).join('')+'</div>';
+}
+function lastView(p){
+const l=p.lastHand;if(!l&&!S.lastDc?.length)return ''; let h='<div class="hand"><b>Ronda anterior</b>';
+if(S.lastDc?.length)h+='<div><small>Dealer: '+totalText(S.lastDc)+'</small>'+row(S.lastDc,'ld')+'</div>';
+if(l){
+for(const k of HANDS)if(l[k]?.length)h+='<div><small>Tu mano: '+totalText(l[k])+'</small>'+row(l[k],'l'+k)+'</div>'; h+='<div class="prizes">'+l.lines.map(x=>'<span class="prize '+(x.w>0?'win':'lose')+'">'+ (x.w>0?'★ ':x.w<0?'✕ ':'= ')+NAMES[x.k]+': '+esc(x.r)+'</span>').join('')+'</div>';
+}
+return h+'</div>';
+}
+/* ===== Animación de fichas y feedback ===== */
+let lastBets={},lastReq=null;
+const flashApproved=p=>{
+  const n=cardsOf(p,'main').length+cardsOf(p,'split').length+Object.keys(p.stand||{}).length;
+  if(lastReq&&lastReq.round===S.round&&!p.req&&n>lastReq.n){$.querySelector('.mesa>.box:not(.crupier)')?.classList.add('approved');vibrate(20)}
+  lastReq=p.req?{round:S.round,n}:null;
+};
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches; function flyChip(from,to){
+if(calm()||!from||!to||!document.body.animate)return;
+const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),c=from.cloneNode(true); c.removeAttribute('data-m');c.classList.add('flying');c.style.left=a.left+'px';c.style.top=a.top+'px'; document.body.appendChild(c);
+const x=b.left+b.width/2-a.left-a.width/2,y=b.top+b.height/2-a.top-a.height/2; c.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${x/2}px,${y/2-60}px) rotate(180deg) scale(1.15)`},{transform:`translate(${x}px,${y}px) rotate(360deg) scale(.7)`,opacity:.6}],{duration:450,easing:'ease-in-out'}).onfinish=()=>c.remove(); setTimeout(()=>c.remove(),900);
+}
+const vibrate=ms=>{if(navigator.vibrate)navigator.vibrate(ms)}; function flyText(el,text,color='#f0d58a'){
+if(calm()||!el)return;
+const r=el.getBoundingClientRect();
+const d=document.createElement('span');
+d.textContent=text;
+d.style.cssText='position:fixed;left:'+(r.left+r.width/2)+'px;top:'+(r.top+r.height/2)+'px;' +'transform:translate(-50%,-50%);color:'+color+';font-weight:800;font-size:20px;'
++'text-shadow:0 2px 10px #000;z-index:30;pointer-events:none;font-family:Georgia,serif;'; document.body.appendChild(d);
+if(d.animate){
+d.animate([
+{transform:'translate(-50%,-50%) scale(.6)',opacity:0},
+{transform:'translate(-50%,-80%) scale(1.2)',opacity:1,offset:.4},
+{transform:'translate(-50%,-150%) scale(1)',opacity:0}
+],{duration:900,easing:'ease-out'}).onfinish=()=>d.remove(); } else setTimeout(()=>d.remove(),900);
+}
+const cardMini=c=>'<span class="card mini '+(red(c)?'red':'')+'">'+c.r+'<i>'+SUITS[c.s]+'</i></span>';
+let tab='jugar';const drafts={};
+function statsPanel(){
+const entries=Object.entries(S.players||{}),dealer=S.players[S.dealer]; const sorted=entries.filter(([id])=>id!==S.dealer).sort((a,b)=>(b[1].net||0)-(a[1].net||0)); const totalPlayers=sorted.length; const totalWon=sorted.reduce((a,[,p])=>a+Math.max(0,p.net||0),0); const totalLost=sorted.reduce((a,[,p])=>a+Math.max(0,-(p.net||0)),0); let out='<div class="box"><b>Resumen de la mesa</b><div class="stat-grid">'; out+='<div class="stat-card"><small>Rondas completadas</small><strong>'+num(Math.max(0,S.round-1))+'</strong></div>';
+out+='<div class="stat-card"><small>Jugadores activos</small><strong>'+num(totalPlayers)+'</strong></div>';
+out+='<div class="stat-card"><small>Ganancias netas jugadores</small><strong>'+num(totalWon)+'</strong></div>';
+out+='<div class="stat-card"><small>Pérdidas netas jugadores</small><strong>'+num(totalLost)+'</strong></div>';
+out+='</div></div><div class="box"><div class="row"><b>Clasificación de jugadores</b>'+B('Descargar CSV',{a:'export'})+'</div>'; if(!sorted.length)out+='<small>Aún no hay jugadores.</small>'; for(const [id,p] of sorted){out+='<div class="row" style="padding:9px 0;border-bottom:1px solid rgba(240,213,138,.12)"><span>'+esc(p.name)+'</span><span><b style="color:'+ (p.net>=0?'#9fe0ad':'#ffb4a2')+'">'+signed(p.net||0)+'</b><small> · Saldo '+num(p.bank)+'</small></span></div>'}
+out+='</div><div class="box"><b>Balance del Dealer actual</b><div class="row"><span>'+(dealer?esc(dealer.name):'Sin Dealer')+'</span><b>'+num(dealer?.bank||0)+' fichas</b></div><small>Resultado neto acumulado: '+signed(dealer?.net||0)+'</small></div>';
+return out;
+}
+function exportCSV(){ const rows=[['Tipo','Ronda','Jugador','Saldo actual','Resultado neto','Apuesta principal','Historial']];
+for(const [id,p] of Object.entries({...S.retired,...S.players}))rows.push(['Jugador',S.round-1,p.name,p.bank,p.net||0,p.bets?.main||0,'']); (S.log||[]).forEach(line=>rows.push(['Movimiento',/^Ronda (\d+)/.exec(line)?.
+[1]??'','','','','',line]));
+const csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(typeof x==='string'?/^(?=[=+\-@])/:/(?!)/,"'").replace(/"/g,'""')+'"').join(';')).join('\r\n'); const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}); const url=URL.createObjectURL(blob),a=document.createElement('a'); a.href=url;a.download='blackjack-casino-historial.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url); }
+const payTable=()=>'<div class="box"><b>'+tableName()+'</b><br><small>Apuesta: mínimo 2K, máximo 20K por círculo.</small></div>'+['main',...sides()].map(k=>'<div class="box"><b>'+NAMES[k]+'</b>'+table(k).filter(r=>Number(r[1])>0).map(r=>'<div class="row"><span>'+esc(r[0])+'</span><b>'+(r[1]==='1.5'?'3:2':esc(r[1])+':1')+'</b></div>').join('')+'</div>').join('');
+let showPays=false,seenRound;
+function betsPanel(){
+const next=planned(),bet=S.phase==='bet'; let h='<div class="box"><b>Configurar apuestas</b><br><small>La apuesta principal siempre está activa. Activa una, varias o ninguna de las demás. Los cambios entran en la siguiente ronda.</small><div class="opts">';
+for(const k of SIDES){
+const on=next.includes(k),now=S.sides.includes(k);
+h+=`<button class="opt ${on?'on':''}" aria-pressed="${on}" data-m='${JSON.stringify({a:'side',k})}'><span>${on?'✓':'○'} ${NAMES[k]}</span><em>${on===now? (on?'Activa':'Desactivada'):on?'Entra en la siguiente ronda':'Sale en la siguiente ronda'}</em></button>`;
+}
+h+='</div>'+B('Activar todas',{a:'sidesall',v:1})+B('Solo la principal',{a:'sidesall',v:0}) +'<br><small>Combinaciones rápidas:</small><br>'+Object.keys(MODES).map(k=>B(MODES[k][0],{a:'preset',v:k})).join('')+'</div>'; if(S.next){
+const can=bet&&noBets();
+h+='<div class="box"><b>Cambios pendientes</b><br><small>'+changes()+'</small><br>'+B('Aplicar ahora',{a:'applynow'},'on',!can)+B('Descartar cambios',{a:'discard'}) +'<br><small>'+(can?'Nadie ha apostado todavía: puedes aplicarlos ya o dejarlos para la siguiente ronda.':bet?'Ya hay fichas puestas: se aplicarán al terminar esta ronda.':'Hay una ronda en juego: se aplicarán al cerrarla.')+'</small></div>';
+}
+return h;
+}
+function changes(){
+const add=S.next.filter(k=>!S.sides.includes(k)),del=S.sides.filter(k=>!S.next.includes(k)),n=a=>a.map(k=>NAMES[k]).join(', ');
+return [add.length?'Se agrega: '+n(add):'',del.length?'Se quita: '+n(del):''].filter(Boolean).join(' · ');
+}
+const activeLine=()=>'<div class="box"><small>Apuestas de esta ronda: '+ ['main',...sides()].map(k=>NAMES[k]).join(' · ')+'</small>'+(S.next?'<br><small class="next">Desde la siguiente ronda. '+changes()+'</small>':'')+'</div>';
+function render(){
+  const f=document.activeElement;
+  if(f&&$.contains(f)&&(f.dataset.draft||f.tagName==='SELECT')){f.onblur=()=>setTimeout(render,250);return}
+const warn=status?`<p class="warn">${esc(status)}</p>`:''; if(S)for(const k in drafts){const x=S.players[k];if(S.phase==='bet'||!x||drafts[k].sig!==hand(x))delete drafts[k]}
+if(watch){$.innerHTML=warn+(S?activeLine()+(S.phase==='play'?dealerView(false):'') +board():'<div class="box">Conectando con la mesa…</div>');return} if(!load('bjName')&&!me){
+if(document.getElementById('n'))return; $.innerHTML='<div class="box">Escribe tu nombre<br><input id="n" maxlength="20">'+B('Entrar',{a:'name'})+'</div>';return;
+} if(S&&me&&!S.players[me]&&!isHost){$.innerHTML=warn+'<div class="box">El anfitrión te quitó de la mesa.<br>'+B('Volver a entrar',{a:'rejoin'},'on')+'</div>';return} if(!S||!me||!S.players[me]){$.innerHTML='<div class="box">'+esc(status||'Entrando en la mesa…')+'</div>';return} const p=S.players[me],D=S.players[S.dealer],dealer=me===S.dealer,boss=isHost|| dealer,bet=S.phase==='bet',others=Object.entries(S.players).filter(([id])=>id!==S.dealer); const T=(k,t)=>B(t,{a:'tab',v:k},tab===k?'on':'');
+if(tab==='apuestas'&&!boss)tab='jugar'; let h=warn+'<div class="row tabs">'+T('jugar','Mesa')+(boss?T('apuestas','Apuestas'+ (S.next?' •':'')):'')+T('tabla','Posiciones')+T('stats','Estadísticas')+T('pagos','Pagos')+(isHost? T('ajustes','Administrar'):'')+'</div>';
+const invite=isHost?'<div class="box" style="text-align:center">Escanea para unirte<div id="qr" '+(location.protocol.startsWith('http')?'':'hidden')+'></div><small id="url"></small><br>'+B('Copiar enlace para jugar',{a:'copy',v:'url'})+'<br>Liga de posiciones<br><small id="ver"></small><br>'+B('Copiar liga',{a:'copy',v:'ver'})+'</div>':''; if(tab==='tabla')h+=board()+'<div class="box"><div class="row"><b>Historial de rondas</b>'+B('Exportar CSV',{a:'export'})+'</div><div>'+(S.log.map(x=>'<div class="history-row">'+esc(x)+'</div>').join('')||'<small>Sin rondas todavía.</small>')+'</div></div>'; else if(tab==='stats')h+=statsPanel();
+else if(tab==='pagos')h+=payTable();
+else if(tab==='apuestas')h+=betsPanel();
+else if(tab==='ajustes'&&isHost){
+h+=invite+'<div class="box"><b>Fichas</b><br>'+B('Con cuánto se empieza: '+num(S.start),{a:'askstart'},'',!bet); for(const [id,x] of Object.entries(S.players))h+=`<div class="row"><span>${esc(x.name)}</span><span>${B('✏️'+num(x.bank),{a:'askbank',p:id},'',!bet)}${id!==S.dealer&&id!==me? B('Quitar',{a:'kick',p:id},'',!bet):''}</span></div>`; h+=B('Nueva partida: todos con '+num(S.start),{a:'new'},'on',!bet)+B('Banca que cubre todo ('+num(need())+')',{a:'cover'},'',!bet)+'</div>'; h+='<div class="box"><b>Fichas en la mesa</b><br><small>Toca una para ponerla o quitarla.</small><br>'+ALL.map(([v,c])=>`<button class="chip ${mine().some(x=>x[0]===v)?'sel':'off'}" style="--c:${c}" data-m='${JSON.stringify({a:'chips',v})}'>${fmt(v)}</button>`).join('')+'<br><b>Reparto para '+num(S.start)+'</b><br><small>'+split(S.start)+'</small></div>'; h+='<div class="box"><b>Reglas de pago</b><br><small>Los multiplicadores positivos representan ganancia neta: la apuesta ganadora se queda con el jugador. Los negativos representan el importe que se cobra. Ajusta cada tabla a las reglas acordadas antes de jugar.</small></div>';
+h+='<div class="box"><b>Pagos y correcciones</b><br>'+'<small>Deshacer el último pago lo hace el Dealer desde Mesa.</small>'+'<br><small>Cambiar pagos:</small> '+Object.keys(BASE).map(k=>B(NAMES[k],{a:'askpay',k},'',!bet)).join('')+'</div>';
+}else{
+const step=bet?(dealer?'Espera las apuestas y ciérralas.':'Toca una ficha y luego un círculo.'):(boss?'Reparte, marca los resultados y paga.':'Juega tu mano. El dealer marcará el resultado.');
+h+=`<div class="box"><b>Ronda ${S.round}: ${step}</b></div>${B(showPays?'Ocultar tabla de pagos ▴':'Ver tabla de pagos ▾',{a:'pays'})}${showPays?payTable():''}${activeLine()} <div class="mesa"><div class="box crupier">Dealer: <b>${esc(D.name)}</b><br>Banca: <b>${num(D.bank)}</b></div>`; if(boss&&others.length)h+='<div class="row">Cambiar dealer: <select data-dealer="1">'+Object.entries(S.players).map(([id,x])=>`<option value="${id}" ${id===(S.nextDealer||S.dealer)?'selected':''}>${esc(x.name)}</option>`).join('')+'</select>'+B('Pasar al siguiente',{a:'next'})+'</div>'; if(S.nextDealer&&S.players[S.nextDealer])h+='<p class="hint">Al terminar esta ronda pasa a ser Dealer: <b>'+esc(S.players[S.nextDealer].name)+'</b></p>';
+    if(S.notice?.round===S.round)h+='<p class="hint"><b>'+esc(S.notice.text)+'</b></p>';
+    if(D.bank===0)h+='<p class="warn">El Dealer se quedó sin banco. No puede aceptar nuevas rondas; cambia de Dealer o repón su banco manualmente.</p>';else if(D.bank<(bet? MIN:risk()))h+='<p class="warn">La banca podría no alcanzar para cubrir el máximo pago posible. Los pagos se validarán individualmente.</p>'; h+=`<div class="box"><div class="row"><b>${esc(p.name)}</b><span>Tienes ${num(p.bank)}</span></div><small>Tus fichas: ${split(p.bank)}</small>`; if(p.won!=null&&bet)h+=`<div class="prize ${p.won>0?'win':p.won<0?'lose':''}">Última ronda: <b>${signed(p.won)}</b></div>`;
+if(bet)h+=lastView(p);
+if(!dealer){
+if(bet){
+if(!mine().some(([v])=>v===chip))chip=mine()[0][0]; h+=mine().map(([v,c])=>`<button class="chip ${chip===v?'sel':''}" style="--c:${c}" data-m='${JSON.stringify({a:'chip',v})}'>${fmt(v)}</button>`).join('')+'<div>'; h+=spots().map(k=>B(NAMES[k]+'<br>'+num(p.bets[k]||0), {a:'bet',k,v:chip},'spot',stake(p)+chip>p.bank||(p.bets[k]||0)+chip>MAX)).join('');
+h+='</div><small>Mínimo 2K y máximo 20K por círculo.</small><br>'+B('Borrar', {a:'clear'})+(p.last?B('Repetir apuesta',{a:'rebet'}):'');
+}else if(Object.keys(p.bets).length){
+h+=handsView(me,p,'own')+prizes(p);
+if(p.bets.main){
+const no=k=>closed(p,k)||stake(p)+extraCost(p,k)>p.bank; h+=B('Doblar',{a:'extra',k:'double'},'doblar',no('double')||p.doubled)+B('Dividir', {a:'extra',k:'split'},'',no('split')||p.doubled||!!p.bets.split)+(S.sides.includes('ins')?B('Seguro', {a:'extra',k:'ins'},'',no('ins')||!!p.bets.ins):'');
+}
+}
+}
+h+='</div>';
+if(!bet)h+=(boss?requestsView():'')+dealerView(boss);
+h+='<div class="asientos">';
+for(const [id,x] of others){
+if(!Object.keys(x.bets).length)continue;
+h+=`<div class="box"><b>${esc(x.name)}</b>`; if(!bet&&(boss||id!==me))h+=handsView(id,x,boss?'boss':'view')+(boss?prizes(x):''); for(const [k,v] of Object.entries(x.bets)){ h+=`<div class="row"><span>${NAMES[k]}: ${num(v)}</span>`; if(!bet&&boss)h+=`<select data-p="${id}" data-k="${k}" ${x.done?'disabled':''}><option value="">Resultado…</option>`+table(k).map((r,i)=>`<option value="${i}" ${x.res[k]===i?'selected':''}>${esc(r[0])} (${r[1]>0?'+':''}${esc(r[1])}:1)</option>`).join('')+'</select>';
+h+='</div>';
+}
+h+='</div>';
+if(!bet&&boss){
+const c=calcPlayer(x);
+h+=`<div class="box settle-player" data-player="${id}"> <div class="row"><b>Liquidación de ${esc(x.name)}</b><span>${x.done?'<b style="color:#9fe0ad">CONFIRMADO</b>':'Pendiente de confirmar'}</span></div> <div class="row"><span>Premio a pagar (sin contar la apuesta)</span><b>${num(c.pay)}</b></div>
+<div class="row"><span>Fichas a recoger</span><b>${num(c.collect)}</b></div> <div class="row"><span>Saldo actual</span><b>${num(x.bank)}</b></div> <label>Pago que autorizas <input class="pay-amount" type="number" min="0" step="1" data-draft="${id}" data-f="pay" value="${x.done?x.paid:drafts[id]?.pay?? Math.min(c.pay,D.bank+c.collect)}" ${x.done?'disabled':''}></label> <label>Cobro que autorizas <input class="collect-amount" type="number" min="0" step="1" data-draft="${id}" data-f="collect" value="${x.done?x.collected:drafts[id]?.collect?? c.collect}" ${x.done?'disabled':''}></label>
+${!x.done&&c.pay-c.collect>D.bank?'<p class="warn">La banca no alcanza: faltan '+num(c.pay-c.collect-D.bank)+'.</p>':''}<small>La apuesta ganadora se queda con el jugador. Aquí solo se paga el premio y se cobra lo perdido.</small><br>
+${dealer?B(x.done?'Movimiento confirmado':'Confirmar pago / cobro',{a:'manual',p:id},'on',x.done||!Object.keys(x.bets).every(k=>x.res[k]!=null)):'<small>Solo el Dealer confirma.</small>'}
+</div>`;
+}
+}
+h+='</div>';
+if(boss){
+if(bet&&dealer&&S.canUndo)h+=B('Deshacer último pago',{a:'undo'});
+      if(bet)h+=(low()?'<p class="warn">Hay apuestas de menos de 2K.</p>'+B('Retirar apuestas menores de 2K',{a:'droplow'}):'')+B('Cerrar apuestas',{a:'lock'},'on',!D.bank||low()||!others.some(([,x])=>stake(x)));
+else{
+const ready=others.every(([,x])=>Object.keys(x.bets).every(k=>x.res[k]!=null)); const allDone=others.every(([,x])=>!Object.keys(x.bets).length||x.done); for(const k of dc().length?[]:['bust','bustit'])if(others.some(([,x])=>x.bets[k]))h+='<div class="row">'+NAMES[k]+' para todos: <select data-all="'+k+'"><option value="">Elegir…</option>'+table(k).map((r,i)=>`<option value="${i}">${esc(r[0])}</option>`).join('')+'</select></div>';
+const payable=others.filter(([,x])=>!x.done&&Object.keys(x.bets).length&&Object.keys(x.bets).every(k=>x.res[k]!=null)); h+='<p class="warn">No se moverán fichas hasta que confirmes los pagos.</p>'; if(dealer)h+='<div class="payall-wrap">'+B('💰Confirmar todos los pagos ('+payable.length+')', {a:'payall'},'doblar',!payable.length)+'</div>';
+h+=(dc().length&&!dealerDone()?'':B('Laterales sin marcar: pierden',{a:'lose'}))+(dealer?B('Cerrar ronda',{a:'settle'},'',!ready||!allDone)+B('Anular ronda',{a:'cancel'}):'');
+}
+}
+h+='</div>';
+if(!others.length)h+=invite;
+}
+$.innerHTML=h;
+for(const el of $.querySelectorAll('button.spot')){const m=JSON.parse(el.dataset.m),v=p.bets[m.k]||0;if(v>(lastBets[m.k]|| 0))el.classList.add('bump');if(v)el.classList.add('has')}
+lastBets={...p.bets};
+  if(tab==='jugar')flashApproved(p);
+if(isHost&&(tab==='ajustes'||(tab==='jugar'&&!others.length))){
+const u=location.href.split(/[?#]/)[0]+'?mesa='+code; if(location.protocol.startsWith('http')){new QRCode(document.getElementById('qr'), {text:u,width:200,height:200});document.getElementById('url').textContent=u;document.getElementById('ver').textContent=u+'&ver=1'} else document.getElementById('url').textContent='Publica la página para generar el QR.'; }
+}
+function split(total){
+const c=mine().map(x=>x[0]).sort((a,b)=>b-a); const go=base=>{let rest=total;const n={};for(const v of [...c].reverse()) {n[v]=Math.min(base,Math.floor(rest/v));rest-=n[v]*v}for(const v of c){const k=Math.floor(rest/ v);n[v]+=k;rest-=k*v}return{n,rest}};
+let x=go(5);if(x.rest)x=go(0); return c.filter(v=>x.n[v]).map(v=>fmt(v)+' × '+num(x.n[v])).join(', ')+(x.rest?' (faltan '+num(x.rest)+' que no se completan con estas fichas)':'');
+}
+const amount=t=>{const x=/^(\d+(?:[.,]\d+)?)([km]?)$/i.exec(String(t).replace(/\s/g,'').replace(/[.,](?=\d{3}([.,]|$))/g,''));return x?Math.floor(Number(x[1].replace(',','.'))*({k:1e3,m:1e6} [x[2].toLowerCase()]||1)):null};
+function dialog(title,value,ok){
+const d=document.getElementById('dlg'); d.innerHTML='<div class="box"><b>'+esc(title)+'</b><br>'+(value===null?'':'<input id="val">')+'<div><button id="no">Cancelar</button><button id="si" class="on">Aceptar</button></div></div>'; d.hidden=false;const i=document.getElementById('val');if(i)i.value=value; document.getElementById('no').onclick=()=>d.hidden=true; document.getElementById('si').onclick=()=>{if(ok(i?i.value:'')===false){i.style.outline='3px solid #e5533c';return}d.hidden=true};
+}
+$.addEventListener('click',e=>{
+const b=e.target.closest('button');if(!b)return;
+  document.activeElement?.blur?.();
+const m=JSON.parse(b.dataset.m);wake();
+if(m.a==='copy'){const t=document.getElementById(m.v).textContent;if(t.startsWith('http')&&navigator.clipboard)navigator.clipboard.writeText(t).then(()=>b.textContent='Copiado').catch(()=>{});return} if(m.a==='pays'){showPays=!showPays;render();return} if(m.a==='tab'){tab=m.v;render();return}
+if(m.a==='export'){exportCSV();return} if(m.a==='name'){const n=document.getElementById('n').value.trim();if(!n)return;save('bjName',n);if(isHost){me=join(key,n);push()} else{if(conn&&conn.open)conn.send({a:'join',key,name:n});render()}return} if(m.a==='rejoin'){if(conn&&conn.open)conn.send({a:'join',key,name:load('bjName')});return} if(m.a==='pick'){pick={t:m.t,p:m.p,hand:m.hand,r:null};render();return} if(m.a==='pickx'){pick=null;render();return} if(m.a==='pickr'){if(pick){pick.r=m.r;render()}return}
+if(m.a==='picks'){
+if(!pick?.r)return;const q=pick,card={r:q.r,s:m.s};pick=null; if(q.t==='dealer'){if(!dealerCanDraw(card)){render();dialog('El Dealer no puede pedir todavía: faltan jugadores por terminar.',null,()=>{});return}send({a:'dcard',card})} else if(q.t==='me')send({a:'req',type:'card',hand:q.hand,card}); else send({a:'card',p:q.p,hand:q.hand,card});
+render();return} if(m.a==='payall'){vibrate(15);dialog(Object.keys(drafts).length?'Hay montos editados: se usarán los calculados. ¿Continuar?':'¿Confirmar todos los pagos y cobros calculados?',null, ()=>send(m));return}
+if(m.a==='bet'){
+flyChip($.querySelector('button.chip.sel'),b);
+flyText(b,'+'+fmt(m.v));
+vibrate(10);
+}
+if(m.a==='chip'){chip=m.v;render();return} if(['approve','manual','lock'].includes(m.a))vibrate(15);
+const q={cancel:'¿Anular la ronda?',undo:'¿Deshacer el último pago?',kick:'¿Quitar a este jugador?',new:'¿Borrar saldos e historial y empezar de nuevo?'}[m.a]; if(q){dialog(q,null,()=>send(m));return} if(['askbank','askstart','askall'].includes(m.a)){dialog('Cantidad de fichas (ej. 200000, 200K o 1M)',m.a==='askbank'?S.players[m.p].bank:S.start,t=>{const v=amount(t);if(v===null)return false;send({...m,a:m.a.slice(3),v})});return} if(m.a==='askpay'){dialog('Pagos (cambia solo los números; no quites ni agregues filas)',S.pay[m.k],v=>{if(v.split(',').length!==BASE[m.k].split(',').length||!v.split(',').every(x=>/^[^:]+:-?\d+(\.\d+)?$/.test(x.trim())))return false;send({a:'pay',k:m.k,v})});return} if(m.a==='manual'){
+const card=b.closest('.settle-player'),x=S.players[m.p],D=S.players[S.dealer],sig=hand(x); const pay=amount(card.querySelector('.pay-amount').value),collect=amount(card.querySelector('.collect-amount').value); const bad=pay===null||collect===null?'Escribe cantidades válidas.':pay-collect>D.bank?'La banca no tiene fichas suficientes para ese pago.':collect>x.bank?'El jugador no tiene fichas suficientes para ese cobro.':'';
+if(bad){dialog(bad,null,()=>{});return} dialog(x.name+': premio '+num(pay)+', cobro '+num(collect)+'. ¿Confirmar?',null, ()=>{delete drafts[m.p];send({a:'manual',p:m.p,pay,collect,sig})});return;
+}
+send(m);
+});
+$.addEventListener('input',e=>{const d=e.target.dataset;if(d.draft)(drafts[d.draft]||={sig:hand(S.players[d.draft])})[d.f]=e.target.value}); $.addEventListener('change',e=>{const d=e.target.dataset;if(e.target.tagName==='SELECT')e.target.blur();if(d.p)delete drafts[d.p];if(d.all)for(const k in drafts)delete drafts[k];if(d.dealer)send({a:'dealer',p:e.target.value});if(d.all&&e.target.value!=='')send({a:'resall',k:d.all,i: +e.target.value});if(d.k)send({a:'res',p:d.p,k:d.k,i:e.target.value===''?null:+e.target.value})}); if(isHost&&!me&&load('bjName')){me=join(key,load('bjName'));persist()} document.addEventListener&&document.addEventListener('visibilitychange', ()=>{if(document.visibilityState==='visible'){wake();if(!isHost&&peer&&!peer.destroyed) {if(peer.disconnected)peer.reconnect();else if(!conn||!conn.open)connect()}}}); if(window.Peer){start();render()}else $.textContent='No se pudo cargar la conexión. Revisa tu internet.';
+</script></body></html>
