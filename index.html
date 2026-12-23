@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blackjack Casino | Mesa privada</title>
+<title>Capibaras Jack | Mesa privada</title>
 <style>
 :root{
 color-scheme:dark;
@@ -91,7 +91,7 @@ label{display:block;color:var(--muted);font-size:12px;margin-top:8px} label inpu
 h1{letter-spacing:.16em}
 #app>.tabs{position:sticky;top:0;z-index:5;padding:8px;background:rgba(5,25,20,.92);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:14px}
 #app>.tabs button{flex:1;min-width:88px}
-.mesa{border-radius:38px;border-width:10px;padding:16px} .mesa:after{content:"♠ BLACKJACK ♣";display:block;text-align:center;color:rgba(240,213,138,.42);font:700 11px Georgia;letter-spacing:.3em;padding:8px 0 0}
+.mesa{border-radius:38px;border-width:10px;padding:16px} .mesa:after{content:"♠ CAPIBARAS JACK ♣";display:block;text-align:center;color:rgba(240,213,138,.42);font:700 11px Georgia;letter-spacing:.3em;padding:8px 0 0}
 .settle-player{border:1px solid rgba(240,213,138,.38)!important;background:linear-gradient(145deg,rgba(25,67,53,.98),rgba(8,35,28,.98))!important}
 .settle-player label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;color:var(--muted);font-size:13px}
 .settle-player input{width:42%;min-width:110px;text-align:right;font-weight:800}
@@ -128,7 +128,7 @@ button.spot.has{border-style:solid;background-color:rgba(130,100,30,.65)} .bump{
 .req-row{align-items:center;padding:9px 0;border-bottom:1px solid rgba(240,213,138,.12)} .payall-wrap{text-align:center;margin:12px 0}
 .hint{color:var(--gold2);font-size:12px}
 </style></head><body>
-<header><h1>Mesa de Blackjack</h1></header><main id="app"></main><div id="dlg" hidden></div>
+<header><h1>Capibaras Jack</h1></header><main id="app"></main><div id="dlg" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script> <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script> <script>
 const $=document.getElementById('app'); const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}; const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}; const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>(b%36).toString(36)).join('');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); const room=new URLSearchParams(location.search).get('mesa'),isHost=!room,watch=!!room&&new URLSearchParams(location.search).has('ver'); const key=load('bjKey')||rnd();save('bjKey',key); const NAMES={main:'Principal',split:'Mano dividida',ins:'Seguro (Insurance)',pp:'Perfect Pairs',hilo:'Hi-Lo',hot:'Hot 3',bustit:'Bust It',t3:'21+3',l3:'Lucky 3',bust:'Bust Out',ll:'Lucky Ladies',ss:'Super Sevens'};
@@ -240,7 +240,7 @@ S.round++;S.phase='bet';resetCards();applyNext();applyDealer();
 }
 function send(m){if(isHost){act(me,m);push()}else if(conn&&conn.open)conn.send(m);else{status='Sin conexión: ese toque no se envió. Reconectando…';render();if(peer&&!peer.destroyed&&!peer.disconnected)connect()}} function start(){
 peer=isHost?new Peer('bjmesa-'+code):new Peer(); peer.on('open',()=>{status='';render();if(!isHost)connect()}); peer.on('disconnected',()=>setTimeout(()=>!peer.destroyed&&peer.reconnect(),2000)); peer.on('error',e=>{
-status='Sin conexión ('+e.type+'). Reintentando…';render();
+status=e.type==='peer-unavailable'?'El anfitrión no está conectado. Pídele que abra la mesa; reintentando…'+(watch&&S?' (se muestra la última liga guardada)':''):'Sin conexión ('+e.type+'). Reintentando…';render();
 if(e.type==='unavailable-id'){peer.destroy();setTimeout(start,4000)}
 else if(e.type==='peer-unavailable')setTimeout(connect,3000);
 });
@@ -256,7 +256,7 @@ c.on('close',()=>conns.delete(c));
 function connect(){
 if(conn&&conn.open)return;
 const c=conn=peer.connect('bjmesa-'+code,{reliable:true}); conn.on('open',()=>{status='';conn.send(watch?{a:'watch'}: {a:'join',key,name:load('bjName')})});
-conn.on('data',d=>{status='';S=d.S;me=d.me;render()}); c.on('close',()=>{if(c!==conn)return;status='Se perdió la conexión. Reintentando…';render();setTimeout(connect,3000)});
+conn.on('data',d=>{status='';S=d.S;me=d.me;if(watch)save('bjLiga:'+code,S);render()}); c.on('close',()=>{if(c!==conn)return;status='Se perdió la conexión. Reintentando…';render();setTimeout(connect,3000)});
 }
 const B=(txt,data,cls='',off)=>`<button class="${cls}" ${off?'disabled':''} data-m='${JSON.stringify(data)}'>${txt}</button>`;
 const board=()=>{const players=Object.entries(S.players),sorted=[...players,...Object.entries(S.retired||{})].sort((a,b)=>b[1].net-a[1].net),dealer=S.players[S.dealer];return '<div class="box"><b>Resumen de la mesa</b><div class="asientos"><div class="box"><small>Rondas jugadas</small><h2>'+ (S.round-1)+'</h2></div><div class="box"><small>Banco del Dealer</small><h2>'+num(dealer?.bank||0)+'</h2></div><div class="box"><small>Balance del Dealer</small><h2>'+signed(dealer?.net||0)+'</h2></div><div class="box"><small>Jugadores activos</small><h2>'+Math.max(0,players.length-1)+'</h2></div></div></div><div class="box"><b>Posiciones</b>'+sorted.map(([id,x],i)=>`<div class="row"><span>${i+1}. ${esc(x.name)}${id===S.dealer?' (dealer)':''}${S.retired?.[id]?' (salió)':''}<small> · ${x.rounds||0} partidas${x.lastRound?', última: ronda '+x.lastRound:''}</small></span><span><b>${x.net>0?'+':''}${num(x.net)}</b> · ${num(x.bank)} fichas</span></div>`).join('')+'</div>';};
@@ -509,7 +509,8 @@ const invite=isHost?'<div class="box" style="text-align:center">Escanea para uni
 else if(tab==='pagos')h+=payTable();
 else if(tab==='apuestas')h+=betsPanel();
 else if(tab==='ajustes'&&isHost){
-h+=invite+'<div class="box"><b>Fichas</b><br>'+B('Con cuánto se empieza: '+num(S.start),{a:'askstart'},'',!bet); for(const [id,x] of Object.entries(S.players))h+=`<div class="row"><span>${esc(x.name)}</span><span>${B('✏️'+num(x.bank),{a:'askbank',p:id},'',!bet)}${id!==S.dealer&&id!==me? B('Quitar',{a:'kick',p:id},'',!bet):''}</span></div>`; h+=B('Nueva partida: todos con '+num(S.start),{a:'new'},'on',!bet)+B('Banca que cubre todo ('+num(need())+')',{a:'cover'},'',!bet)+'</div>'; h+='<div class="box"><b>Fichas en la mesa</b><br><small>Toca una para ponerla o quitarla.</small><br>'+ALL.map(([v,c])=>`<button class="chip ${mine().some(x=>x[0]===v)?'sel':'off'}" style="--c:${c}" data-m='${JSON.stringify({a:'chips',v})}'>${fmt(v)}</button>`).join('')+'<br><b>Reparto para '+num(S.start)+'</b><br><small>'+split(S.start)+'</small></div>'; h+='<div class="box"><b>Reglas de pago</b><br><small>Los multiplicadores positivos representan ganancia neta: la apuesta ganadora se queda con el jugador. Los negativos representan el importe que se cobra. Ajusta cada tabla a las reglas acordadas antes de jugar.</small></div>';
+h+=invite+'<div class="box"><b>Fichas</b><br>'+B('Con cuánto se empieza: '+num(S.start),{a:'askstart'},'',!bet); for(const [id,x] of Object.entries(S.players))h+=`<div class="row"><span>${esc(x.name)}</span><span>${B('✏️'+num(x.bank),{a:'askbank',p:id},'',!bet)}${id!==S.dealer&&id!==me? B('Quitar',{a:'kick',p:id},'',!bet):''}</span></div>`; h+=B('Nueva partida: todos con '+num(S.start),{a:'new'},'on',!bet)+B('Banca que cubre todo ('+num(need())+')',{a:'cover'},'',!bet)+'</div>'; h+='<div class="box"><b>Fichas en la mesa</b><br><small>Toca una para ponerla o quitarla.</small><br>'+ALL.map(([v,c])=>`<button class="chip ${mine().some(x=>x[0]===v)?'sel':'off'}" style="--c:${c}" data-m='${JSON.stringify({a:'chips',v})}'>${fmt(v)}</button>`).join('')+'<br><b>Reparto para '+num(S.start)+'</b><br><small>'+split(S.start)+'</small></div>'; h+='<div class="box"><b>Reiniciar todo</b><br><small>Borra jugadores, saldos, liga e historial. Se crea una mesa nueva con otro QR.</small><br>'+B('🗑 Borrar todo y empezar de cero',{a:'wipe'})+'</div>';
+    h+='<div class="box"><b>Reglas de pago</b><br><small>Los multiplicadores positivos representan ganancia neta: la apuesta ganadora se queda con el jugador. Los negativos representan el importe que se cobra. Ajusta cada tabla a las reglas acordadas antes de jugar.</small></div>';
 h+='<div class="box"><b>Pagos y correcciones</b><br>'+'<small>Deshacer el último pago lo hace el Dealer desde Mesa.</small>'+'<br><small>Cambiar pagos:</small> '+Object.keys(BASE).map(k=>B(NAMES[k],{a:'askpay',k},'',!bet)).join('')+'</div>';
 }else{
 const step=bet?(dealer?'Espera las apuestas y ciérralas.':'Toca una ficha y luego un círculo.'):(boss?'Reparte, marca los resultados y paga.':'Juega tu mano. El dealer marcará el resultado.');
@@ -579,7 +580,8 @@ const b=e.target.closest('button');if(!b)return;
   document.activeElement?.blur?.();
 const m=JSON.parse(b.dataset.m);wake();
 if(m.a==='copy'){const t=document.getElementById(m.v).textContent;if(t.startsWith('http')&&navigator.clipboard)navigator.clipboard.writeText(t).then(()=>b.textContent='Copiado').catch(()=>{});return} if(m.a==='pays'){showPays=!showPays;render();return} if(m.a==='tab'){tab=m.v;render();return}
-if(m.a==='export'){exportCSV();return} if(m.a==='name'){const n=document.getElementById('n').value.trim();if(!n)return;save('bjName',n);if(isHost){me=join(key,n);push()} else{if(conn&&conn.open)conn.send({a:'join',key,name:n});render()}return} if(m.a==='rejoin'){if(conn&&conn.open)conn.send({a:'join',key,name:load('bjName')});return} if(m.a==='pick'){pick={t:m.t,p:m.p,hand:m.hand,r:null};render();return} if(m.a==='pickx'){pick=null;render();return} if(m.a==='pickr'){if(pick){pick.r=m.r;render()}return}
+if(m.a==='export'){exportCSV();return}
+  if(m.a==='wipe'){if(isHost)dialog('¿Borrar TODO? No se puede deshacer.',null,()=>{if(peer)peer.destroy();try{localStorage.removeItem('bjHost');localStorage.removeItem('bjName')}catch(e){}location.reload()});return} if(m.a==='name'){const n=document.getElementById('n').value.trim();if(!n)return;save('bjName',n);if(isHost){me=join(key,n);push()} else{if(conn&&conn.open)conn.send({a:'join',key,name:n});render()}return} if(m.a==='rejoin'){if(conn&&conn.open)conn.send({a:'join',key,name:load('bjName')});return} if(m.a==='pick'){pick={t:m.t,p:m.p,hand:m.hand,r:null};render();return} if(m.a==='pickx'){pick=null;render();return} if(m.a==='pickr'){if(pick){pick.r=m.r;render()}return}
 if(m.a==='picks'){
 if(!pick?.r)return;const q=pick,card={r:q.r,s:m.s};pick=null; if(q.t==='dealer'){if(!dealerCanDraw(card)){render();dialog('El Dealer no puede pedir todavía: faltan jugadores por terminar.',null,()=>{});return}send({a:'dcard',card})} else if(q.t==='me')send({a:'req',type:'card',hand:q.hand,card}); else send({a:'card',p:q.p,hand:q.hand,card});
 render();return} if(m.a==='payall'){vibrate(15);dialog(Object.keys(drafts).length?'Hay montos editados: se usarán los calculados. ¿Continuar?':'¿Confirmar todos los pagos y cobros calculados?',null, ()=>send(m));return}
@@ -595,5 +597,6 @@ if(bad){dialog(bad,null,()=>{});return} dialog(x.name+': premio '+num(pay)+', co
 }
 send(m);
 });
-$.addEventListener('input',e=>{const d=e.target.dataset;if(d.draft)(drafts[d.draft]||={sig:hand(S.players[d.draft])})[d.f]=e.target.value}); $.addEventListener('change',e=>{const d=e.target.dataset;if(e.target.tagName==='SELECT')e.target.blur();if(d.p)delete drafts[d.p];if(d.all)for(const k in drafts)delete drafts[k];if(d.dealer)send({a:'dealer',p:e.target.value});if(d.all&&e.target.value!=='')send({a:'resall',k:d.all,i: +e.target.value});if(d.k)send({a:'res',p:d.p,k:d.k,i:e.target.value===''?null:+e.target.value})}); if(isHost&&!me&&load('bjName')){me=join(key,load('bjName'));persist()} document.addEventListener&&document.addEventListener('visibilitychange', ()=>{if(document.visibilityState==='visible'){wake();if(!isHost&&peer&&!peer.destroyed) {if(peer.disconnected)peer.reconnect();else if(!conn||!conn.open)connect()}}}); if(window.Peer){start();render()}else $.textContent='No se pudo cargar la conexión. Revisa tu internet.';
+$.addEventListener('input',e=>{const d=e.target.dataset;if(d.draft)(drafts[d.draft]||={sig:hand(S.players[d.draft])})[d.f]=e.target.value}); $.addEventListener('change',e=>{const d=e.target.dataset;if(e.target.tagName==='SELECT')e.target.blur();if(d.p)delete drafts[d.p];if(d.all)for(const k in drafts)delete drafts[k];if(d.dealer)send({a:'dealer',p:e.target.value});if(d.all&&e.target.value!=='')send({a:'resall',k:d.all,i: +e.target.value});if(d.k)send({a:'res',p:d.p,k:d.k,i:e.target.value===''?null:+e.target.value})}); if(isHost&&!me&&load('bjName')){me=join(key,load('bjName'));persist()} document.addEventListener&&document.addEventListener('visibilitychange', ()=>{if(document.visibilityState==='visible'){wake();if(!isHost&&peer&&!peer.destroyed) {if(peer.disconnected)peer.reconnect();else if(!conn||!conn.open)connect()}}}); if(watch)S=load('bjLiga:'+code)||undefined;
+if(window.Peer){start();render()}else $.textContent='No se pudo cargar la conexión. Revisa tu internet.';
 </script></body></html>
